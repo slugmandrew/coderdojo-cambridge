@@ -25,6 +25,6 @@ export const defaultSchedule: Schedule = {
     { id: '2026-09-12', date: '2026-09-12', title: 'September Code Club', time: '10:00–13:00' },
     { id: '2026-10-10', date: '2026-10-10', title: 'October Code Club', time: '10:00–13:00' },
     { id: '2026-11-14', date: '2026-11-14', title: 'November Code Club', time: '10:00–13:00' },
-    { id: '2026-12-12', date: '2026-12-12', title: 'December Code Club', time: '10:00–13:00' },
+    { id: '2026-12-12', date: '2026-12-19', title: 'December Code Club', time: '10:00–13:00' },
   ],
 }

@@ -11,6 +11,22 @@ afterEach(() => {
   while (temporaryDirectories.length) rmSync(temporaryDirectories.pop()!, { recursive: true })
 })
 
+test('postpones the existing December session by one week', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'codeclub-content-'))
+  temporaryDirectories.push(directory)
+  const databaseFile = path.join(directory, 'content.sqlite')
+  createContentStore(databaseFile).close()
+
+  const existingDatabase = new DatabaseSync(databaseFile)
+  existingDatabase.prepare("UPDATE club_sessions SET date = '2026-12-12' WHERE id = '2026-12-12'").run()
+  existingDatabase.prepare("DELETE FROM metadata WHERE key = 'december_2026_postponed'").run()
+  existingDatabase.close()
+
+  const migrated = createContentStore(databaseFile)
+  expect(migrated.getSchedule().sessions.find(({ id }) => id === '2026-12-12')?.date).toBe('2026-12-19')
+  migrated.close()
+})
+
 test('an intentionally empty schedule remains empty after reopening the database', () => {
   const directory = mkdtempSync(path.join(tmpdir(), 'codeclub-content-'))
   temporaryDirectories.push(directory)
