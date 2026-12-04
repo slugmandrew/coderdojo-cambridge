@@ -49,7 +49,7 @@ const defaultSchedule: Schedule = {
     { id: '2026-09-12', date: '2026-09-12', title: 'September Code Club', time: '10:00–13:00' },
     { id: '2026-10-10', date: '2026-10-10', title: 'October Code Club', time: '10:00–13:00' },
     { id: '2026-11-14', date: '2026-11-14', title: 'November Code Club', time: '10:00–13:00' },
-    { id: '2026-12-12', date: '2026-12-12', title: 'December Code Club', time: '10:00–13:00' },
+    { id: '2026-12-12', date: '2026-12-19', title: 'December Code Club', time: '10:00–13:00' },
   ],
 }
 
@@ -202,6 +202,12 @@ export const createContentStore = (databaseFile: string, legacyScheduleFile?: st
   if (!projectColumns.has('image_zoom')) database.exec('ALTER TABLE projects ADD COLUMN image_zoom REAL NOT NULL DEFAULT 1')
   if (!projectColumns.has('image_position_x')) database.exec('ALTER TABLE projects ADD COLUMN image_position_x REAL NOT NULL DEFAULT 50')
   if (!projectColumns.has('image_position_y')) database.exec('ALTER TABLE projects ADD COLUMN image_position_y REAL NOT NULL DEFAULT 50')
+
+  const decemberPostponementApplied = database.prepare("SELECT 1 FROM metadata WHERE key = 'december_2026_postponed'").get()
+  if (!decemberPostponementApplied) {
+    database.prepare("UPDATE club_sessions SET date = '2026-12-19' WHERE id = '2026-12-12' AND date = '2026-12-12' AND title = 'December Code Club'").run()
+    database.prepare('INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)').run('december_2026_postponed', '1')
+  }
 
   const insertSession = database.prepare('INSERT INTO club_sessions (id, date, title, time, booking_url, note, cancelled) VALUES (?, ?, ?, ?, ?, ?, ?)')
   const seedSchedule = legacySchedule(legacyScheduleFile) ?? defaultSchedule
